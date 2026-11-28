@@ -397,7 +397,9 @@ export function installPostflopSolverUI(): void {
         button.disabled = !canAnalyse;
         button.title = canAnalyse
             ? "Analyser cette situation postflop"
-            : "Disponible après le flop, quand c'est votre tour";
+            : (state?.players.filter(player => !player.folded).length ?? 0) > 6
+                ? "Analyse indisponible : le solveur accepte au maximum six joueurs actifs."
+                : "Disponible après le flop, quand c'est votre tour";
         button.type = "button";
         button.dataset.postflopSolve = "true";
         button.dataset.solveStateKey = currentKey;

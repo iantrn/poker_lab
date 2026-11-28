@@ -12,6 +12,8 @@ export interface CardSuit { symbol: string; label: string; color: string; }
 export interface CardOptions {
   hidden?: boolean; compact?: boolean; selected?: boolean; className?: string;
 }
+import backUrl from "../assets/pokerlab/cards/back.svg";
+const cardFaces = import.meta.glob("../assets/pokerlab/cards/*.svg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const PokerLabCards = (() => {
 
     /* =====================================================
@@ -162,7 +164,8 @@ const PokerLabCards = (() => {
 
         if (hidden) {
 
-            element.classList.add("pl-card--back");
+            element.classList.add("pl-card--back", "pl-card--svg");
+            element.style.backgroundImage = `url("${backUrl}")`;
 
             element.setAttribute(
                 "aria-label",
@@ -210,7 +213,12 @@ const PokerLabCards = (() => {
             getCardLabel(card)
         );
 
-        // Nocturne card face: prominent rank and suit, with a mirrored
+        const faceUrl = cardFaces[`../assets/pokerlab/cards/${rank}${card.suit.charAt(0)}.svg`];
+        if (!faceUrl) throw new Error("Asset SVG manquant : " + rank + card.suit);
+        element.classList.add("pl-card--svg");
+        element.style.backgroundImage = `url("${faceUrl}")`;
+
+        // Card face: prominent rank and suit, with a mirrored
         // corner for recognition at both table and review sizes.
         const corner = document.createElement("div");
         corner.className = "pl-card__corner pl-card__corner--top";

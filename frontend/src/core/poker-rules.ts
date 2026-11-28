@@ -32,9 +32,9 @@ const POKER_RULES: {
 
     communityCards: 5,
 
-    // Nombre maximum de joueurs en 6-max.
+    // Nombre maximum de joueurs à une table.
 
-    maxPlayers: 6,
+    maxPlayers: 9,
 
     // Nombre minimum de joueurs pour une partie classique.
 
@@ -95,6 +95,11 @@ const POKER_RULES: {
             name: "6-Max",
             minPlayers: 2,
             maxPlayers: 6
+        },
+        nineMax: {
+            name: "9-Max",
+            minPlayers: 2,
+            maxPlayers: 9
         }
 
     }
@@ -333,11 +338,11 @@ const PokerLabPositions = {
         if (
             !Number.isInteger(playerCount) ||
             playerCount < 2 ||
-            playerCount > 6
+            playerCount > 9
         ) {
 
             throw new Error(
-                "Le nombre de joueurs doit être compris entre 2 et 6."
+                "Le nombre de joueurs doit être compris entre 2 et 9."
             );
 
         }
@@ -377,7 +382,10 @@ const PokerLabPositions = {
                 "UTG",
                 "HJ",
                 "CO"
-            ]
+            ],
+            7: ["BTN", "SB", "BB", "UTG", "LJ", "HJ", "CO"],
+            8: ["BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"],
+            9: ["BTN", "SB", "BB", "UTG", "UTG+1", "MP", "LJ", "HJ", "CO"]
 
         };
 
@@ -396,7 +404,7 @@ const PokerLabPositions = {
         if (
             !Number.isInteger(playerCount) ||
             playerCount < 2 ||
-            playerCount > 6
+            playerCount > 9
         ) {
 
             throw new Error(
@@ -487,7 +495,7 @@ const PokerLabPositions = {
         if (
             !Number.isInteger(playerCount) ||
             playerCount < 2 ||
-            playerCount > 6
+            playerCount > 9
         ) {
 
             throw new Error(
@@ -857,7 +865,7 @@ const PokerLabDealingRules = {
         if (
             !Number.isInteger(playerCount) ||
             playerCount < 2 ||
-            playerCount > 6
+            playerCount > 9
         ) {
 
             throw new Error(

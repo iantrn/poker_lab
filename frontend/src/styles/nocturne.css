@@ -2,39 +2,39 @@
    Runtime-generated poker controls retain their documented DOM contracts. */
 :root {
   color-scheme:dark;
-  --nct-bg:#0B1016;
-  --nct-secondary:#111B24;
-  --nct-surface:#1B2A32;
-  --nct-felt:#0D6256;
-  --nct-gold:#D7B56D;
-  --nct-accent:#F1CF88;
-  --nct-text:#F3F5F2;
-  --nct-muted:#AAB8BB;
-  --nct-line:#2D4147;
-  --nct-active:#C39A4D;
-  --nct-disabled:#53616A;
-  --nct-success:#43B38D;
-  --nct-error:#EF6672;
-  --nct-fold:#55636C;
-  --nct-check:#285D59;
-  --nct-call:#2D739C;
-  --nct-bet:#C29E5B;
-  --nct-raise:#D8AD62;
-  --nct-allin:#CA5968;
+  --nct-bg:#0D0E12;
+  --nct-secondary:#17191F;
+  --nct-surface:#252830;
+  --nct-felt:#73152D;
+  --nct-gold:#B52D48;
+  --nct-accent:#D8758A;
+  --nct-text:#F4F4F6;
+  --nct-muted:#969CA8;
+  --nct-line:#343740;
+  --nct-active:#B52D48;
+  --nct-disabled:#666A75;
+  --nct-success:#3DBB85;
+  --nct-error:#E05260;
+  --nct-fold:#282A30;
+  --nct-check:#343740;
+  --nct-call:#343740;
+  --nct-bet:#9C2540;
+  --nct-raise:#9C2540;
+  --nct-allin:#9C2540;
   --bg-dark:var(--nct-bg);
   --bg-table:var(--nct-secondary);
   --bg-surface:var(--nct-surface);
-  --bg-surface-light:#25383F;
+  --bg-surface-light:#252830;
   --text-primary:var(--nct-text);
   --text-secondary:var(--nct-muted);
   --text-muted:var(--nct-muted);
-  --accent-red:var(--nct-gold);
+  --accent-red:#B52D48;
   --accent-red-hover:var(--nct-accent);
   --accent-green:var(--nct-felt);
   --accent-green-light:var(--nct-success);
   --accent-gold:var(--nct-gold);
   --felt-green:var(--nct-felt);
-  --felt-green-dark:#08453D;
+  --felt-green-dark:#480817;
   --felt-border:var(--nct-gold);
   --border-subtle:rgba(170,184,187,.15);
   --border-medium:rgba(170,184,187,.28);
@@ -42,11 +42,11 @@
 html,body {background:var(--nct-bg);color:var(--nct-text)}
 #app.studio {
   --pl-color-background:var(--nct-bg);--pl-color-surface:var(--nct-surface);
-  --pl-color-surface-raised:#25383F;--pl-color-text:var(--nct-text);
+  --pl-color-surface-raised:#252830;--pl-color-text:var(--nct-text);
   --pl-color-text-secondary:var(--nct-muted);--pl-color-muted:var(--nct-muted);
-  --pl-color-accent:var(--nct-gold);--pl-color-accent-hover:var(--nct-accent);
+  --pl-color-accent:#B52D48;--pl-color-accent-hover:var(--nct-accent);
   --pl-color-selection:var(--nct-accent);--pl-color-border:var(--nct-line);
-  --pl-color-border-strong:#53616A;
+  --pl-color-border-strong:#666A75;
   min-height:100dvh; font-family:"Segoe UI",system-ui,sans-serif; color:var(--nct-text);
 }
 #app [hidden], #app .hidden { display:none!important }
@@ -64,13 +64,13 @@ html,body {background:var(--nct-bg);color:var(--nct-text)}
 .lobby-title { display:flex; gap:16px; align-items:baseline; justify-content:space-between; margin-bottom:22px }
 .lobby-title h1,.page-lead h2 { font-size:clamp(2rem,4vw,3.5rem); font-weight:550; line-height:1.12; letter-spacing:-.055em; margin:0 }
 .lobby-title span,.page-lead p,.practice-paths small,.ticket-rules,.environment dt {color:var(--nct-muted)}
-.practice-feature { min-height:clamp(260px,28vw,390px); display:grid; align-items:center; position:relative; overflow:hidden; isolation:isolate; background:#103d38; border-radius:12px }
+.practice-feature { min-height:clamp(260px,28vw,390px); display:grid; align-items:center; position:relative; overflow:hidden; isolation:isolate; background:#480817; border-radius:12px }
 .practice-copy {padding:clamp(24px,5vw,72px);position:relative;justify-self:start}
-.practice-copy p {font-weight:650;color:#c5d9cb}
+.practice-copy p {font-weight:650;color:#F4F4F6}
 .practice-copy h2 {font:normal clamp(2.8rem,5.7vw,5.8rem)/.98 Georgia,serif;letter-spacing:-.065em;margin:0 0 24px}
 .table-illustration {position:absolute;inset:0 0 0 42%;overflow:hidden;pointer-events:none}
-.illustrated-felt {position:absolute;inset:15% -15% -30% 9%;border-radius:44%;transform:rotate(-22deg);background:repeating-linear-gradient(35deg,#0d6256 0 2px,#105f53 2px 4px);box-shadow:0 0 0 7px #1b2a32,0 0 0 9px #af945b,0 0 0 21px #111b24,0 12px 28px 20px #08171477;display:grid;place-items:center}
-.illustrated-felt i {font:clamp(5rem,10vw,12rem)/1 Georgia,serif;color:#d7b56d99}
+.illustrated-felt {position:absolute;inset:15% -15% -30% 9%;border-radius:44%;transform:rotate(-22deg);background:repeating-linear-gradient(35deg,#73152D 0 2px,#650C20 2px 4px);box-shadow:0 0 0 7px #252830,0 0 0 9px #B52D48,0 0 0 21px #17191F,0 12px 28px 20px #0D0E1277;display:grid;place-items:center}
+.illustrated-felt i {font:clamp(5rem,10vw,12rem)/1 Georgia,serif;color:#E4B85A99}
 #app .studio-cta,#app .nct-button {display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:10px 18px;font-weight:650;border-radius:5px;border:1px solid var(--nct-line);background:var(--nct-secondary);color:var(--nct-text)}
 #app .studio-cta,#app .nct-button--gold {color:var(--nct-bg);background:var(--nct-gold);border-color:transparent}
 #app .studio-cta:hover,#app .nct-button--gold:hover {background:var(--nct-accent)}
@@ -109,9 +109,9 @@ html,body {background:var(--nct-bg);color:var(--nct-text)}
 .session-toolbar {min-height:44px}
 #app #training-game .pl-training-game-heading {margin:0 0 8px}
 #app #training-game .pl-live-table-stage {border-radius:12px;background:var(--nct-secondary)}
-#app #training-game #training-table .pl-table-container {background:radial-gradient(ellipse at center,#18322F,var(--nct-secondary) 74%)!important;border-color:var(--nct-line)!important;box-shadow:none!important}
-#app #training-game #training-table .pl-table-container > .pl-felt {background:radial-gradient(ellipse at 50% 43%,#0D6256,#08453D 76%)!important;border-color:var(--nct-gold)!important;box-shadow:0 0 0 5px #111B24,0 12px 24px #0005!important}
-#app #training-game #training-table .pl-player-info {background:#111B24!important;border-color:#2D4147!important;color:var(--nct-text)!important}
+#app #training-game #training-table .pl-table-container {background:radial-gradient(ellipse at center,#17191F,var(--nct-secondary) 74%)!important;border-color:var(--nct-line)!important;box-shadow:none!important}
+#app #training-game #training-table .pl-table-container > .pl-felt {background:radial-gradient(ellipse at 50% 43%,#73152D,#480817 76%)!important;border-color:var(--nct-gold)!important;box-shadow:0 0 0 5px #17191F,0 12px 24px #0005!important}
+#app #training-game #training-table .pl-player-info {background:#17191F!important;border-color:#343740!important;color:var(--nct-text)!important}
 #app #training-game #training-table .pl-seat.is-active .pl-player-info {border-color:var(--nct-gold)!important;box-shadow:0 0 0 2px rgba(215,181,109,.3)!important}
 #app #training-game #training-table .pl-seat.is-folded .pl-player-info {opacity:.60!important;filter:saturate(.3)}
 #app #training-game #training-table .pl-seat .pl-badge-folded {background:#49313A!important;color:#FFE9E3!important}

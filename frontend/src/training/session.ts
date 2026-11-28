@@ -65,7 +65,7 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
         startingStackBB: 100
     };
 
-    const VALID_MODES = ["heads-up", "6max"];
+    const VALID_MODES = ["heads-up", "6max", "9max"];
     const VALID_DIFFICULTIES = ["easy", "medium", "hard"];
     const VALID_PROFILES = ["nit", "tag", "lag", "balanced"];
     const VALID_STACKS_BB = [20, 40, 50, 100, 200];
@@ -223,10 +223,10 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
         if (
             !Number.isInteger(config.playerCount) ||
             config.playerCount < 2 ||
-            config.playerCount > 6
+            config.playerCount > 9
         ) {
             errors.push(
-                "Le nombre de joueurs doit être compris entre 2 et 6."
+                "Le nombre de joueurs doit être compris entre 2 et 9."
             );
         }
 
@@ -352,7 +352,7 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
 
         const playerCount = mode === "heads-up"
             ? 2
-            : 6;
+            : mode === "9max" ? 9 : 6;
 
         const result = updateConfig({
             gameMode: mode,
@@ -387,6 +387,10 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
                 setting
             )) {
                 input.value = String(currentConfig[setting]);
+                if (setting === "playerCount" && input instanceof HTMLSelectElement) {
+                    const maximum = currentConfig.gameMode === "9max" ? 9 : currentConfig.gameMode === "heads-up" ? 2 : 6;
+                    for (const option of Array.from(input.options)) option.disabled = Number(option.value) > maximum;
+                }
             }
 
         });
@@ -904,21 +908,32 @@ function renderGame(state: GameState | null = null): void {
             );
         }
 
-        let betControls = null;
+        let betControls: ReturnType<typeof renderBetControls> | null = null;
 
-        if (actionOptions.canBet || actionOptions.canRaise) {
-            betControls = renderBetControls(actionOptions, state);
+        const canSize = actionOptions.canBet
+            ? actionOptions.maximumBet >= actionOptions.minimumBet
+            : actionOptions.canRaise && actionOptions.maximumRaiseTo >= actionOptions.minimumRaiseTo;
 
-            buttonsContainer.appendChild(
-                createActionButton(
-                    actionOptions.canBet ? "Miser" : "Relancer",
-                    betControls.submit,
-                    { className: "pl-action-btn pl-action-btn-raise" }
-                )
-            );
+        if (canSize) {
+            const normalLabel = actionOptions.canBet ? "Miser" : "Relancer";
+            const maximum = actionOptions.canBet ? actionOptions.maximumBet : actionOptions.maximumRaiseTo;
+            const raiseButton = createActionButton(normalLabel, () => betControls?.submit(),
+                { className: "pl-action-btn pl-action-btn-raise" });
+            const label = raiseButton.querySelector(".nct-action-label")!;
+            const amount = createElement("span", "nct-action-amount");
+            raiseButton.appendChild(amount);
+            betControls = renderBetControls(actionOptions, state, total => {
+                const allIn = actionOptions.isAllIn && total === maximum;
+                label.textContent = allIn ? "Tapis" : normalLabel;
+                amount.textContent = formatChips(total) + " BB";
+                raiseButton.setAttribute("aria-label", label.textContent + " " + amount.textContent);
+                raiseButton.classList.toggle("pl-action-btn-allin", allIn);
+            });
+            buttonsContainer.appendChild(raiseButton);
         }
 
-        if (actionOptions.isAllIn) {
+        // A short all-in can be legal even when a full raise is not.
+        if (actionOptions.isAllIn && !betControls) {
             buttonsContainer.appendChild(
                 createActionButton(
                     "Tapis",
@@ -930,7 +945,7 @@ function renderGame(state: GameState | null = null): void {
 
         actionsElement.appendChild(buttonsContainer);
 
-        // Le réglage du montant se trouve immédiatement sous la ligne de boutons.
+        // Sizing controls appear beside the buttons on wide screens.
         if (betControls) {
             actionsElement.appendChild(betControls.element);
         }
@@ -938,7 +953,7 @@ function renderGame(state: GameState | null = null): void {
     }
 
 
-    function renderBetControls(options: GameActionOptions, state: GameState): {element:HTMLElement;submit():void} {
+    function renderBetControls(options: GameActionOptions, state: GameState, onAmount: (total:number)=>void): {element:HTMLElement;submit():void} {
 
         const betContainer = createElement("section", "pl-action-bet-controls");
         betContainer.setAttribute("aria-label", "Taille de mise");
@@ -1005,6 +1020,7 @@ function renderGame(state: GameState | null = null): void {
             amountInput.value = String(normalized);
             slider.value = String(normalized);
             amountValue.textContent = describeSize(normalized);
+            onAmount(normalized);
             presets.querySelectorAll<HTMLButtonElement>("button").forEach(button => {
                 button.setAttribute("aria-pressed", String(button === selectedPreset));
             });
@@ -1055,6 +1071,8 @@ function renderGame(state: GameState | null = null): void {
             });
         }
 
+        if (options.isAllIn) presetDefinitions.push({ label: "Tapis", value: maximum });
+        onAmount(Number(amountInput.value));
         presetDefinitions.forEach((preset) => {
             const button = createElement(
                 "button",
@@ -1116,7 +1134,8 @@ function renderGame(state: GameState | null = null): void {
                     return;
                 }
 
-                executePlayerAction(actionType, amount);
+                if (options.isAllIn && amount === maximum) executePlayerAction("all-in");
+                else executePlayerAction(actionType, amount);
             }
         };
     }

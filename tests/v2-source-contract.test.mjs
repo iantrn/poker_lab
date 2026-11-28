@@ -170,9 +170,9 @@ test("Approved table design retains native playing cards and solver outputs", ()
   assert.match(main, /styles\/nocturne-table\.css/);
   assert.match(css, /\.nct-table > \.pl-felt/);
   assert.match(table, /function renderPlayerAvatar\(\)/);
-  assert.match(table, /document\.createElementNS\(ns, "svg"\)/);
-  assert.match(table, /info\.append\(renderPlayerAvatar\(\), caption\)/);
-  assert.match(table, /anchor\.rail === "far"/);
+  assert.match(table, /graphic\.src = avatarUrl/);
+  assert.match(table, /info\.append\(caption, renderPlayerAvatar\(\), cards, playerDetails\)/);
+  assert.match(table, /seatPoint\(index, count, true\)/);
   assert.match(page, /id="training-solver-dock"/);
   assert.match(solver, /document\.getElementById\("training-solver-dock"\) \?\? actions/);
   assert.match(solver, /host\.append\(button, dialog\)/);
@@ -185,7 +185,7 @@ test("Approved table design retains native playing cards and solver outputs", ()
 test("Circular table layout preserves numeric ranks, centred hand and Solver", () => {
   const table = read("frontend/src/components/table.ts");
   const css = read("frontend/src/styles/nocturne-table.css");
-  assert.match(table, /seatAnchor\(index, count\)/);
+  assert.match(table, /seatPoint\(index, count\)/);
   assert.match(table, /numericRanks\(label: string\)/);
   assert.match(table, /Hauteur \$\{getRank\(high\)\}/);
   assert.doesNotMatch(table, /pl-hand-strength-detail",/);
@@ -195,9 +195,9 @@ test("Circular table layout preserves numeric ranks, centred hand and Solver", (
 test("Minuit Cuivre table keeps logical seats, visible wagers and nonoverlapping cards", () => {
   const smoke = read("tests/v2-browser-smoke.mjs");
   const table = read("frontend/src/components/table.ts");
-  assert.match(smoke, /Seats must remain in clockwise spatial order/);
+  assert.match(smoke, /Hero is centred/);
   assert.match(smoke, /Seat capsules must never overlap/);
-  assert.match(smoke, /Private cards belonging to different players must not overlap|Private cards must remain separate from player labels/);
+  assert.match(smoke, /Private cards form a V/);
   assert.match(table, /if \(player\.streetBet > 0\)/);
 });
 
@@ -334,8 +334,8 @@ test("Nocturne replaces the application composition while preserving runtime mou
   assert.match(read("frontend/src/components/table.ts"),/nct-board-stage/);
   assert.match(css,/\.desktop-routes/);
   assert.match(css,/@media\(max-width:767px\)/);
-  for(const token of ["#0B1016","#111B24","#1B2A32","#0D6256","#D7B56D","#F1CF88","#F3F5F2","#AAB8BB","#2D4147","#C39A4D","#53616A","#43B38D","#EF6672"]) {
-    assert.ok(css.includes(token),"Missing approved Nocturne token: "+token);
+  for(const token of ["#0D0E12","#17191F","#252830","#73152D","#B52D48","#D8758A","#F4F4F6","#969CA8","#343740","#666A75","#3DBB85","#E05260"]) {
+    assert.ok(css.includes(token),"Missing approved Bordeaux token: "+token);
   }
   assert.doesNotMatch(css, /https?:\/\/|@import\s+url/, "Offline UI must not require CDN assets");
 });
@@ -345,7 +345,7 @@ test("Nocturne owns the active CSS and all native interaction states", () => {
   const css = read("frontend/src/styles/nocturne.css");
   const controls = read("frontend/src/styles/nocturne-controls.css");
   const table = read("frontend/src/styles/nocturne-table.css");
-  for(const layer of ["nocturne.css","nocturne-controls.css","nocturne-table.css"])
+  for(const layer of ["nocturne.css","nocturne-controls.css","nocturne-table.css","bordeaux-play.css"])
     assert.ok(main.includes(layer));
   for(const old of ["minuit-cuivre.css","structural-redesign.css","poker-table.css","poker-table-immersive.css","design-system.css","styles/style.css"])
     assert.ok(!main.includes("styles/"+old) && !main.includes(old === "styles/style.css" ? old : "styles/"+old), "Obsolete style imported: "+old);
@@ -358,4 +358,24 @@ test("Nocturne owns the active CSS and all native interaction states", () => {
   assert.match(table, /--felt-top:/);
   assert.match(table, /--felt-bottom:/);
   assert.match(controls, /min-height:44px/);
+});
+
+test("Bordeaux owns all 53 card SVGs, responsive seat composition and textless action assets",()=>{
+  const base="frontend/src/assets/pokerlab/";
+  for (const rank of ["2","3","4","5","6","7","8","9","10","J","Q","K","A"])
+    for(const suit of ["s","h","d","c"])
+      assert.match(read(base+"cards/"+rank+suit+".svg"), /viewBox="0 0 140 200"/);
+  assert.match(read(base+"cards/back.svg"),/#15365D/);
+  for (const name of ["fold","check-call","bet-raise-all-in"]) {
+    const svg=read(base+name+".svg");
+    assert.match(svg,/viewBox="0 0 240 76"/);
+    assert.doesNotMatch(svg,/<text\b/);
+  }
+  const styles=read("frontend/src/styles/bordeaux-play.css");
+  assert.match(styles,/rotate:-13deg/);
+  assert.match(styles,/rotate:13deg/);
+  assert.match(styles,/--seat-mobile-x/);
+  assert.match(styles,/table-portrait\.svg/);
+  assert.match(read("frontend/src/components/table.ts"),/isFolded \|\| \(isEliminated/);
+  assert.match(read("frontend/src/ui/TrainingPage.tsx"),/value="9max"/);
 });
