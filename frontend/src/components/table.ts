@@ -8,6 +8,8 @@
 "use strict";
 
 import type { PokerCard } from "../core/evaluator";
+import { seatPoint } from "./seat-layout";
+import avatarUrl from "../assets/pokerlab/player.svg";
 interface TablePlayer {
   id: string; name: string; stack: number; streetBet: number;
   folded?: boolean; allIn?: boolean; isHuman?: boolean;
@@ -107,20 +109,6 @@ function createTable() {
 
         return SUITS[suit] || "";
 
-    }
-
-
-    // Walk clockwise from the player at the near rail. The two flanks
-    // are reserved for tables with at least four seats.
-    function seatAnchor(index: number, count: number): { rail: "hero" | "far" | "side"; x: number } {
-        if (index === 0) return { rail: "hero", x: 50 };
-        const flanks = count >= 4;
-        if (flanks && index === 1) return { rail: "side", x: 15 };
-        if (flanks && index === count - 1) return { rail: "side", x: 85 };
-        const farCount = count - (flanks ? 3 : 1);
-        const column = index - (flanks ? 2 : 1);
-        const spacing = farCount === 3 ? 32 : 47;
-        return { rail: "far", x: 50 + (column - (farCount - 1) / 2) * spacing };
     }
 
 
@@ -449,27 +437,12 @@ function createTable() {
        7. SIÈGES DES JOUEURS
        ===================================================== */
 
-    /** Original monochrome human avatar; completely separate from cards. */
     function renderPlayerAvatar(): HTMLSpanElement {
         const avatar = createElement("span", "pl-player-avatar");
         avatar.setAttribute("aria-hidden", "true");
-        const ns = "http://www.w3.org/2000/svg";
-        const graphic = document.createElementNS(ns, "svg");
-        graphic.setAttribute("viewBox", "0 0 48 48");
-        graphic.setAttribute("fill", "none");
-        graphic.setAttribute("focusable", "false");
-        const head = document.createElementNS(ns, "circle");
-        head.setAttribute("cx", "24");
-        head.setAttribute("cy", "17");
-        head.setAttribute("r", "7");
-        head.setAttribute("fill", "currentColor");
-        const torso = document.createElementNS(ns, "path");
-        torso.setAttribute("d", "M10 38c2-8 7-12 14-12s12 4 14 12l-14 4Z");
-        torso.setAttribute("fill", "currentColor");
-        const detail = document.createElementNS(ns, "path");
-        detail.setAttribute("d", "M24 28l4 4-4 5-4-5Z");
-        detail.setAttribute("fill", "var(--nct-secondary, #111B24)");
-        graphic.append(head, torso, detail);
+        const graphic = document.createElement("img");
+        graphic.src = avatarUrl;
+        graphic.alt = "";
         avatar.appendChild(graphic);
         return avatar;
     }
@@ -496,7 +469,8 @@ function createTable() {
         ];
         visualPlayers.forEach((player, index) => {
 
-            const anchor = seatAnchor(index, count);
+            const [x, y] = seatPoint(index, count);
+            const [portraitX, portraitY] = seatPoint(index, count, true);
 
             const isDealer = players.indexOf(player) === dealerIndex;
 
@@ -512,7 +486,7 @@ function createTable() {
             // Les cartes des adversaires ne sont visibles qu'à l'abattage,
             // et uniquement pour les joueurs qui n'ont pas passé.
             const visibleCards =
-                (!handComplete && isHuman) || (revealCards && !isFolded);
+                (isHuman && !isFolded) || (revealCards && !isFolded);
 
             const seat = createElement(
                 "div",
@@ -528,10 +502,10 @@ function createTable() {
             if (isHuman) {
                 seat.classList.add("pl-seat-hero");
             }
-            seat.classList.add(anchor.rail === "far" ? "pl-seat-upper" : "pl-seat-lower");
+            seat.classList.add(y < 30 ? "pl-seat-upper" : "pl-seat-lower");
             // A side-seat has its cards toward the near edge of the felt,
             // leaving the board and the central hero cards unobstructed.
-            if (anchor.rail === "side") {
+            if (y === 50) {
                 seat.classList.add("pl-seat-side");
             }
 
@@ -549,7 +523,12 @@ function createTable() {
 
             seat.dataset.playerId = player.id;
 
-            seat.style.setProperty("--seat-x", `${anchor.x}%`);
+            seat.style.setProperty("--seat-x", `${x}%`);
+            seat.style.setProperty("--seat-y", `${y}%`);
+            seat.style.setProperty("--seat-mobile-x", `${portraitX}%`);
+            seat.style.setProperty("--seat-mobile-y", `${portraitY}%`);
+            seat.dataset.rail = y < 30 ? "top" : y > 70 ? "bottom" : x < 50 ? "left" : "right";
+            seat.dataset.mobileRail = portraitY < 20 ? "top" : portraitY > 85 ? "bottom" : portraitX < 50 ? "left" : "right";
 
             // Informations du joueur.
 
@@ -594,9 +573,8 @@ function createTable() {
 
 
             const caption = createElement("div", "pl-player-caption");
-            caption.append(name, playerDetails);
-            playerDetails.append(position, stack);
-            info.append(renderPlayerAvatar(), caption);
+            caption.append(name, position);
+            playerDetails.append(stack);
 
             // Cartes.
 
@@ -615,11 +593,11 @@ function createTable() {
 
             // Mise du joueur.
 
-            seat.append(
-                badges,
-                info,
-                cards
-            );
+            info.append(caption, renderPlayerAvatar(), cards, playerDetails);
+            if (isFolded || player.holeCards.length !== 2) {
+                cards.hidden = true;
+            }
+            seat.append(badges, info);
 
             if (player.streetBet > 0) {
 
@@ -911,6 +889,7 @@ function createTable() {
         );
 
         table.setAttribute("aria-label", "Table de No-Limit Hold'em");
+        table.dataset.playerCount = String(players.length);
 
         const header = createElement(
             "header",
@@ -1034,7 +1013,7 @@ function createTable() {
             }
         }
 
-        center.append(board, pot);
+        center.append(pot, board);
 
         felt.appendChild(center);
 

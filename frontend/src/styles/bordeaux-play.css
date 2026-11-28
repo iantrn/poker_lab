@@ -1,0 +1,89 @@
+/* Bordeaux — assets and visual composition approved for the new play surface.
+   Existing session DOM and event contracts stay intact. */
+:root{--pl-bordeaux:#73152D;--pl-ruby:#B52D48;--pl-turn:#E4B85A}
+#app.studio{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#app .studio-cta,#app .nct-button--gold,#app .pl-result-next-hand,#app .pl-puzzle-next,#app .pl-lesson-complete{background:var(--pl-bordeaux);color:#F4F4F6}
+#app .studio-cta:hover,#app .nct-button--gold:hover{background:var(--pl-ruby)}
+#app .studio-route[aria-current],#app .settings-link[aria-current]{color:#F4F4F6!important;box-shadow:inset 0 -2px var(--pl-ruby)}
+#app input[type=range]{accent-color:var(--pl-ruby)}
+#app #training-game:not(.hidden){max-width:1160px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "felt" "actions";gap:6px}
+#app #training-game .pl-training-game-heading{grid-area:heading}
+#app #training-game .pl-live-table-stage{grid-area:felt}
+#app #training-game #training-actions{grid-area:actions}
+#app #training-game #training-table .nct-table{height:clamp(480px,60dvh,610px);border:0;background:transparent!important;--hole-w:clamp(29px,3.8vw,40px);--hole-h:calc(var(--hole-w)*1.4286)}
+#app #training-game #training-table .pl-table-container>.pl-felt{inset:156px 9% 105px;background:transparent url("../assets/pokerlab/table-bordeaux.svg") center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0}
+#app #training-game .pl-felt::before{display:none}
+#app #training-game .pl-table-center{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#app #training-game .pl-pot-display{order:0;padding:0;gap:3px}
+#app #training-game .pl-table-header{border:0;border-bottom:1px solid var(--nct-line)}
+#app #training-game .pl-hand-strength{top:38px;left:50%;right:auto;transform:translateX(-50%);height:34px;width:max-content;max-width:65%;border:0;background:transparent!important;padding:0}
+#app #training-game .pl-table-solver-dock{top:37px;right:4px;left:auto}
+#app #training-game .pl-table-flow{bottom:0}
+#app .pl-card.pl-card--svg{background-size:100% 100%;background-position:center;background-repeat:no-repeat;border:0;box-shadow:none;border-radius:6px}
+#app .pl-card.pl-card--svg>*{opacity:0}
+#app #training-game .pl-seats{inset:92px 0 30px}
+#app #training-game .pl-seat{top:var(--seat-y)!important;left:var(--seat-x)!important;width:clamp(65px,12%,105px);height:auto;transform:translate(-50%,-50%);z-index:2}
+#app #training-game #training-table .pl-player-info{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;height:auto;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;color:#F4F4F6!important}
+#app #training-game .pl-player-caption{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;flex:none}
+#app #training-game .pl-player-name{font-size:.77rem;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#app #training-game .pl-player-position{font-size:.62rem;line-height:1.2;color:#969CA8}
+#app #training-game .pl-player-avatar{display:block;width:52px;height:45px;padding:0;border:0;border-radius:0;flex:none}
+#app #training-game .pl-player-avatar img{width:100%;height:100%;object-fit:contain;display:block}
+#app #training-game .pl-player-cards{position:relative;top:auto;bottom:auto;left:auto;transform:none;display:flex;align-items:center;justify-content:center;gap:0;margin-top:-22px;height:calc(var(--hole-h) + 3px);width:100%}
+#app #training-game .pl-player-cards[hidden]{display:flex!important;visibility:hidden}
+#app #training-game .pl-player-cards>*{width:var(--hole-w);height:var(--hole-h);transform-origin:center 85%;rotate:-13deg}
+#app #training-game .pl-player-cards>*+*{margin-left:calc(var(--hole-w)*-.33);rotate:13deg}
+#app #training-game .pl-player-details{display:flex;justify-content:center;align-items:center;width:100%;min-height:17px}
+#app #training-game .pl-player-stack{font-size:.83rem;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.1}
+#app #training-game .pl-seat-hero{--hole-w:clamp(37px,4.7vw,50px)}
+#app #training-game #training-table .pl-seat.is-active .pl-player-info{border:0!important;box-shadow:none!important}
+#app #training-game .pl-seat.is-active .pl-player-name{color:var(--pl-turn)}
+#app #training-game .pl-seat.is-active .pl-player-details::after{content:"";position:absolute;bottom:-5px;left:22%;right:22%;height:2px;border-radius:3px;background:var(--pl-turn)}
+#app #training-game .pl-player-badges{bottom:auto;top:31px;right:-5px}
+#app #training-game .pl-badge{background:#252830}
+#app #training-game .pl-badge-active{display:none}
+#app #training-game .pl-badge-dealer{background:#F4F4F6;color:#17191F}
+#app #training-game .pl-seat .pl-player-bet{background:transparent;color:#F4F4F6;top:auto;bottom:auto;padding:2px 3px;white-space:nowrap;pointer-events:none}
+#app #training-game .pl-seat[data-rail=top] .pl-player-bet{top:calc(100% + 6px)}
+#app #training-game .pl-seat[data-rail=bottom] .pl-player-bet{bottom:calc(100% + 4px)}
+#app #training-game .pl-seat[data-rail=left] .pl-player-bet{left:100%;top:44%;transform:none}
+#app #training-game .pl-seat[data-rail=right] .pl-player-bet{left:auto;right:100%;top:44%;transform:none}
+#app #training-game .pl-board .pl-card{width:clamp(35px,5.5vw,62px);height:auto;aspect-ratio:7/10}
+#app #training-game #training-actions.pl-action-panel{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border:0;border-top:1px solid var(--nct-line);border-radius:0}
+#app #training-game #training-actions.pl-action-panel--complete{display:none}
+#app #training-game .pl-action-buttons{display:flex;flex:1 1 310px;order:2;gap:6px;flex-wrap:wrap}
+#app #training-game .pl-action-buttons button{flex:1 1 78px;min-width:0;min-height:56px;padding:9px 5px 13px;border:0;color:#F4F4F6!important;background-color:transparent!important;background-size:100% 100%!important;background-repeat:no-repeat!important;font-size:clamp(.72rem,1.4vw,.92rem);border-radius:7px;box-shadow:none}
+#app #training-game .pl-action-btn-fold{background:transparent url("../assets/pokerlab/fold.svg") center/100% 100% no-repeat!important}
+#app #training-game :is(.pl-action-btn-check,.pl-action-btn-call){background:transparent url("../assets/pokerlab/check-call.svg") center/100% 100% no-repeat!important}
+#app #training-game :is(.pl-action-btn-raise,.pl-action-btn-bet,.pl-action-btn-allin,.pl-action-btn-all-in){background:transparent url("../assets/pokerlab/bet-raise-all-in.svg") center/100% 100% no-repeat!important}
+#app #training-game .pl-action-buttons button:not(:disabled):hover{filter:brightness(1.13)}
+#app #training-game .pl-action-buttons button:not(:disabled):active{transform:translateY(2px)}
+#app #training-game .pl-action-buttons button:disabled{opacity:.45}
+#app #training-game .pl-action-bet-controls{flex:1 1 300px;order:1;max-width:510px;border:0;padding:0;gap:3px}
+#app #training-game .pl-bet-presets{grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px}
+#app #training-game .pl-bet-preset{min-height:44px}
+#app #training-game .pl-bet-preset[aria-pressed=true]{background:var(--pl-bordeaux);color:#F4F4F6;border-color:var(--pl-ruby)}
+@media(max-width:767px),(max-width:1023px) and (orientation:portrait){
+ #app #training-game #training-table .nct-table{height:clamp(580px,78dvh,710px);--hole-w:26px}
+ #app #training-game #training-table .pl-table-container>.pl-felt{inset:137px 17% 66px;background-image:url("../assets/pokerlab/table-portrait.svg")!important}
+ #app #training-game .pl-seats{inset:90px 0 25px}
+ #app #training-game .pl-seat{top:var(--seat-mobile-y)!important;left:var(--seat-mobile-x)!important;width:clamp(55px,17%,74px)}
+ #app #training-game .pl-seat-hero{--hole-w:34px}
+ #app #training-game .pl-player-name{font-size:.68rem}
+ #app #training-game .pl-player-position{font-size:.55rem}
+ #app #training-game .pl-player-stack{font-size:.7rem}
+ #app #training-game .pl-player-avatar{width:40px;height:35px}
+ #app #training-game .pl-player-cards{margin-top:-17px}
+ #app #training-game .pl-player-badges{top:23px;right:-2px}
+ #app #training-game .pl-seat[data-mobile-rail=top] .pl-player-bet{top:calc(100% + 3px);bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+ #app #training-game .pl-seat[data-mobile-rail=bottom] .pl-player-bet{top:auto;bottom:calc(100% + 3px);left:50%;right:auto;transform:translateX(-50%)}
+ #app #training-game .pl-seat[data-mobile-rail=left] .pl-player-bet{top:15%;bottom:auto;left:100%;right:auto;transform:none}
+ #app #training-game .pl-seat[data-mobile-rail=right] .pl-player-bet{top:15%;bottom:auto;left:auto;right:100%;transform:none}
+ #app #training-game .pl-board{gap:3px}
+ #app #training-game .pl-board .pl-card{width:clamp(27px,11vw,49px)}
+ #app #training-game .pl-hand-strength{left:4px;transform:none;max-width:calc(100% - 85px);width:auto}
+ #app #training-game #training-actions.pl-action-panel{display:flex;flex-direction:column;align-items:stretch}
+ #app #training-game .pl-action-bet-controls,#app #training-game .pl-action-buttons{flex:auto;max-width:none;width:100%}
+ #app #training-game .pl-action-buttons button{flex:1 1 62px;min-height:52px}
+}
+@media(max-width:360px){#app #training-game .pl-board .pl-card{width:26px}#app #training-game .pl-seat{width:51px}#app #training-game .pl-seat-hero{--hole-w:31px}}

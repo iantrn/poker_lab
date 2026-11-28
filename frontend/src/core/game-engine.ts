@@ -86,8 +86,8 @@ export class PokerLabGameEngine {
             throw new Error("La liste des joueurs est invalide.");
         }
 
-        if (options.players.length < 2 || options.players.length > 6) {
-            throw new Error("Une partie doit contenir entre 2 et 6 joueurs.");
+        if (options.players.length < 2 || options.players.length > 9) {
+            throw new Error("Une partie doit contenir entre 2 et 9 joueurs.");
         }
 
         // Blinds par défaut : SB = 0,5 / BB = 1.

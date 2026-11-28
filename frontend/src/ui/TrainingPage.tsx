@@ -10,12 +10,13 @@ export function TrainingPage(){
           <label htmlFor="training-mode">Format
             <select id="training-mode" data-training-setting="gameMode" className="pl-field-control" defaultValue="6max">
               <option value="6max">6-max — 6 joueurs maximum</option>
+              <option value="9max">9-max — 9 joueurs maximum</option>
               <option value="heads-up">Heads-up — 2 joueurs</option>
             </select>
           </label>
           <label htmlFor="training-player-count">Joueurs
             <select id="training-player-count" data-training-setting="playerCount" className="pl-field-control" defaultValue="6">
-              {[2,3,4,5,6].map(n=><option key={n} value={String(n)}>{n} joueurs</option>)}
+              {[2,3,4,5,6,7,8,9].map(n=><option key={n} value={String(n)}>{n} joueurs</option>)}
             </select>
           </label>
           <label htmlFor="training-difficulty">Niveau des adversaires

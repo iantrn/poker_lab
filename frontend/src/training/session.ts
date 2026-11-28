@@ -65,7 +65,7 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
         startingStackBB: 100
     };
 
-    const VALID_MODES = ["heads-up", "6max"];
+    const VALID_MODES = ["heads-up", "6max", "9max"];
     const VALID_DIFFICULTIES = ["easy", "medium", "hard"];
     const VALID_PROFILES = ["nit", "tag", "lag", "balanced"];
     const VALID_STACKS_BB = [20, 40, 50, 100, 200];
@@ -223,10 +223,10 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
         if (
             !Number.isInteger(config.playerCount) ||
             config.playerCount < 2 ||
-            config.playerCount > 6
+            config.playerCount > 9
         ) {
             errors.push(
-                "Le nombre de joueurs doit être compris entre 2 et 6."
+                "Le nombre de joueurs doit être compris entre 2 et 9."
             );
         }
 
@@ -352,7 +352,7 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
 
         const playerCount = mode === "heads-up"
             ? 2
-            : 6;
+            : mode === "9max" ? 9 : 6;
 
         const result = updateConfig({
             gameMode: mode,
@@ -387,6 +387,10 @@ function createTraining(globals: TrainingGlobals): TrainingApi {
                 setting
             )) {
                 input.value = String(currentConfig[setting]);
+                if (setting === "playerCount" && input instanceof HTMLSelectElement) {
+                    const maximum = currentConfig.gameMode === "9max" ? 9 : currentConfig.gameMode === "heads-up" ? 2 : 6;
+                    for (const option of Array.from(input.options)) option.disabled = Number(option.value) > maximum;
+                }
             }
 
         });
@@ -930,7 +934,7 @@ function renderGame(state: GameState | null = null): void {
 
         actionsElement.appendChild(buttonsContainer);
 
-        // Le réglage du montant se trouve immédiatement sous la ligne de boutons.
+        // Sizing controls appear beside the buttons on wide screens.
         if (betControls) {
             actionsElement.appendChild(betControls.element);
         }

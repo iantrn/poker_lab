@@ -66,7 +66,7 @@ test("V2 bot personality catalog remains independently queryable", () => {
   assert.equal(botProfiles.getProfile("unavailable"),null);
 });
 
-for (const seats of [2, 3, 4, 5, 6]) {
+for (const seats of [2, 3, 4, 5, 6, 7, 8, 9]) {
   test("V2 " + seats + "-seat hands maintain legal actors, chip conservation and rotation", () =>
     withRuntime(() => {
       const players = Array.from({length: seats}, (_, i) =>

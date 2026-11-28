@@ -86,7 +86,7 @@ export function installPostflopSolverUI(): void {
         if (!hero || state.currentPlayerId !== hero.id || !Array.isArray(hero.holeCards) || hero.holeCards.length !== 2) {
             return false;
         }
-        const active = state.players.filter(player => !player.folded);
+        const active = state.players.filter(player => !player.folded && Array.isArray(player.holeCards) && player.holeCards.length === 2);
         return active.length >= 2 && active.length <= 6;
     }
 

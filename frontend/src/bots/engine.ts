@@ -374,6 +374,9 @@ function createBotEngine() {
             "CO": -0.07,
             "HJ": -0.035,
             "UTG": 0.045,
+            "UTG+1": 0.035,
+            "MP": 0.02,
+            "LJ": 0.005,
             "SB": 0.025,
             "BB": 0
 
