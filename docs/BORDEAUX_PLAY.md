@@ -6,3 +6,5 @@
 - Le solveur reste limité à six participants actifs ; les ranges préflop existantes ne sont pas recalculées pour 9-max.
 - Les tests de moteur sont étendus aux tables de 7, 8 et 9 joueurs ; les tests de géométrie vérifient les 16 dispositions.
 - La validation réelle sur mobile et la vérification des parcours navigateur restent nécessaires avant fusion.
+
+Les actions de mise/relance affichent le montant sélectionné ; le raccourci Tapis sélectionne la mise maximale. Les tests navigateur sont adaptés à la géométrie Bordeaux, et un test de session 9-max réelle a été ajouté.

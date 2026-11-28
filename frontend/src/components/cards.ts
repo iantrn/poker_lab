@@ -13,6 +13,7 @@ export interface CardOptions {
   hidden?: boolean; compact?: boolean; selected?: boolean; className?: string;
 }
 import backUrl from "../assets/pokerlab/cards/back.svg";
+const cardFaces = import.meta.glob("../assets/pokerlab/cards/*.svg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const PokerLabCards = (() => {
 
     /* =====================================================
@@ -212,7 +213,8 @@ const PokerLabCards = (() => {
             getCardLabel(card)
         );
 
-        const faceUrl = new URL(`../assets/pokerlab/cards/${rank}${card.suit.charAt(0)}.svg`, import.meta.url).href;
+        const faceUrl = cardFaces[`../assets/pokerlab/cards/${rank}${card.suit.charAt(0)}.svg`];
+        if (!faceUrl) throw new Error("Asset SVG manquant : " + rank + card.suit);
         element.classList.add("pl-card--svg");
         element.style.backgroundImage = `url("${faceUrl}")`;
 

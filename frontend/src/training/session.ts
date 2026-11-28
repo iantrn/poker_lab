@@ -908,21 +908,28 @@ function renderGame(state: GameState | null = null): void {
             );
         }
 
-        let betControls = null;
+        let betControls: ReturnType<typeof renderBetControls> | null = null;
 
         if (actionOptions.canBet || actionOptions.canRaise) {
-            betControls = renderBetControls(actionOptions, state);
-
-            buttonsContainer.appendChild(
-                createActionButton(
-                    actionOptions.canBet ? "Miser" : "Relancer",
-                    betControls.submit,
-                    { className: "pl-action-btn pl-action-btn-raise" }
-                )
-            );
+            const normalLabel = actionOptions.canBet ? "Miser" : "Relancer";
+            const maximum = actionOptions.canBet ? actionOptions.maximumBet : actionOptions.maximumRaiseTo;
+            const raiseButton = createActionButton(normalLabel, () => betControls?.submit(),
+                { className: "pl-action-btn pl-action-btn-raise" });
+            const label = raiseButton.querySelector(".nct-action-label")!;
+            const amount = createElement("span", "nct-action-amount");
+            raiseButton.appendChild(amount);
+            betControls = renderBetControls(actionOptions, state, total => {
+                const allIn = actionOptions.isAllIn && total === maximum;
+                label.textContent = allIn ? "Tapis" : normalLabel;
+                amount.textContent = formatChips(total) + " BB";
+                raiseButton.setAttribute("aria-label", label.textContent + " " + amount.textContent);
+                raiseButton.classList.toggle("pl-action-btn-allin", allIn);
+            });
+            buttonsContainer.appendChild(raiseButton);
         }
 
-        if (actionOptions.isAllIn) {
+        // A short all-in can be legal even when a full raise is not.
+        if (actionOptions.isAllIn && !betControls) {
             buttonsContainer.appendChild(
                 createActionButton(
                     "Tapis",
@@ -942,7 +949,7 @@ function renderGame(state: GameState | null = null): void {
     }
 
 
-    function renderBetControls(options: GameActionOptions, state: GameState): {element:HTMLElement;submit():void} {
+    function renderBetControls(options: GameActionOptions, state: GameState, onAmount: (total:number)=>void): {element:HTMLElement;submit():void} {
 
         const betContainer = createElement("section", "pl-action-bet-controls");
         betContainer.setAttribute("aria-label", "Taille de mise");
@@ -1009,6 +1016,7 @@ function renderGame(state: GameState | null = null): void {
             amountInput.value = String(normalized);
             slider.value = String(normalized);
             amountValue.textContent = describeSize(normalized);
+            onAmount(normalized);
             presets.querySelectorAll<HTMLButtonElement>("button").forEach(button => {
                 button.setAttribute("aria-pressed", String(button === selectedPreset));
             });
@@ -1059,6 +1067,8 @@ function renderGame(state: GameState | null = null): void {
             });
         }
 
+        if (options.isAllIn) presetDefinitions.push({ label: "Tapis", value: maximum });
+        onAmount(Number(amountInput.value));
         presetDefinitions.forEach((preset) => {
             const button = createElement(
                 "button",
@@ -1120,7 +1130,8 @@ function renderGame(state: GameState | null = null): void {
                     return;
                 }
 
-                executePlayerAction(actionType, amount);
+                if (options.isAllIn && amount === maximum) executePlayerAction("all-in");
+                else executePlayerAction(actionType, amount);
             }
         };
     }

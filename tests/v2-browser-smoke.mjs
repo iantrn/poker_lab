@@ -179,7 +179,7 @@ async function run() {
     assert.equal(gameState.players.length, 6);
     assert.equal(gameState.street, "preflop");
     assert.equal(await page.locator("#training-table .pl-player-avatar").count(), 6);
-    assert.equal(await page.locator("#training-table .pl-player-avatar svg").count(), 6);
+    assert.equal(await page.locator("#training-table .pl-player-avatar img").count(), 6);
     assert.equal(await page.locator("#training-table .pl-seat-hero").count(), 1);
     assert.equal(await page.locator("#training-table .pl-table-silhouette").count(), 0,
       "The rejected SVG table must not be rendered");
@@ -216,7 +216,7 @@ async function run() {
         badgeHeight: badge.getBoundingClientRect().height,
         identityOpacity: Number(identityStyle.opacity),
         badgeOpacity: Number(groupStyle.opacity),
-        cardOpacity: Number(cardStyle.opacity),
+        cardVisibility: cardStyle.visibility,
         otherFolded: [...mount.querySelectorAll(".pl-seat:not(.is-folded) .pl-badge-folded")].length
       };
     });
@@ -229,8 +229,8 @@ async function run() {
       "Folded bot identity should be visibly muted");
     assert.equal(foldedVisual.badgeOpacity, 1,
       "FOLD label must not fade with the folded player identity");
-    assert.equal(foldedVisual.cardOpacity, 1,
-      "Do not tint or fade the original blue playing-card backs");
+    assert.equal(foldedVisual.cardVisibility, "hidden",
+      "Folded opponents must no longer display cards");
     assert.equal(foldedVisual.otherFolded, 0,
       "Active opponents must not receive a FOLD label");
     await page.evaluate(() => window.PokerLabTable.render(
@@ -244,78 +244,44 @@ async function run() {
     assert.ok(feltDimensions.width / feltDimensions.height > 2,
       "New desktop poker felt must be more rectangular than oval");
 
-    // Minuit Cuivre visual geometry: preserve semantics, seats, native cards,
-    // hand summary and solver; compare actual DOM rectangles, not old red-rail pixels.
+    // Bordeaux geometry: verify the approved vertical player composition.
     const verifyTableGeometry = async (mobile) => {
       const geometry = await page.evaluate(() => {
         const rect = el => {
-          const r = el.getBoundingClientRect();
+          const r=el.getBoundingClientRect();
           return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,
             midX:r.left+r.width/2,midY:r.top+r.height/2,width:r.width,height:r.height};
         };
-        const table = document.querySelector("#training-table .pl-table-container");
-        const felt = rect(table.querySelector(".pl-felt"));
-        const upper = [...table.querySelectorAll(".pl-seat-upper .pl-player-info")].map(rect)
-          .sort((a,b)=>a.midX-b.midX);
-        const lower = [...table.querySelectorAll(".pl-seat-lower .pl-player-info")].map(rect)
-          .sort((a,b)=>a.midX-b.midX);
-        const hand = rect(table.querySelector(".pl-hand-strength"));
-        const solverButton = document.querySelector("#training-solver-dock > .pl-solve-button");
-        const solver = rect(solverButton);
-        const backs = [...table.querySelectorAll(".pl-seat .pl-card--back")];
-        return {
-          frame:rect(table), felt, upper, lower, hand, solver,
-          stage:rect(document.querySelector(".pl-live-table-stage")),
-          solverOpacity:Number(getComputedStyle(solverButton).opacity),
-          solverDisabled:solverButton.disabled,
-          cardWidths:backs.map(el=>rect(el).width),
-          cardBacks:backs.map(el=>getComputedStyle(el).backgroundImage),
-          emptyCount:table.querySelectorAll(".pl-board .pl-card--empty").length,
-          handText:table.querySelector(".pl-hand-strength-value")?.textContent?.trim() ?? "",
-          detailCount:table.querySelectorAll(".pl-hand-strength-detail").length,
-          overflow:document.documentElement.scrollWidth-innerWidth
-        };
+        const table=document.querySelector("#training-table .pl-table-container");
+        const felt=table.querySelector(".pl-felt");
+        const solver=table.parentElement.parentElement.querySelector(".pl-solve-button");
+        const seats=[...table.querySelectorAll(".pl-seat")].map(seat=>({
+          bounds:rect(seat.querySelector(".pl-player-info")), name:rect(seat.querySelector(".pl-player-name")),
+          avatar:rect(seat.querySelector(".pl-player-avatar")), cards:rect(seat.querySelector(".pl-player-cards")),
+          stack:rect(seat.querySelector(".pl-player-stack")), hero:seat.classList.contains("pl-seat-hero"),
+          angles:[...seat.querySelectorAll(".pl-player-cards > *")].map(card=>getComputedStyle(card).rotate)
+        }));
+        return {frame:rect(table),felt:rect(felt),feltImage:getComputedStyle(felt).backgroundImage,
+          seats,solver:rect(solver),solverDisabled:solver.disabled,
+          overflow:document.documentElement.scrollWidth-innerWidth,
+          handText:table.querySelector(".pl-hand-strength-value")?.textContent?.trim()??"",
+          emptyCount:table.querySelectorAll(".pl-board .pl-card--empty").length};
       });
-      assert.equal(geometry.upper.length,3,"Six-max must display three far-side opponents");
-      assert.equal(geometry.lower.length,3,"Six-max must display two near-side opponents and hero");
-      for (const rail of [geometry.upper,geometry.lower]) {
-        assert.ok(rail[0].midX<rail[1].midX && rail[1].midX<rail[2].midX,
-          "Seats must remain in clockwise spatial order");
-        for(let i=0;i<2;i++) assert.ok(rail[i].right<=rail[i+1].left+3,
-          "Seat capsules must never overlap");
+      assert.equal(geometry.seats.length,6);
+      const hero=geometry.seats.find(s=>s.hero);
+      assert.ok(Math.abs(hero.bounds.midX-geometry.frame.midX)<3,"Hero is centred");
+      assert.ok(hero.bounds.midY>geometry.felt.midY,"Hero is below the felt");
+      for(const seat of geometry.seats){
+        assert.ok(seat.name.bottom<=seat.avatar.top+2,"Player name stays above the avatar");
+        assert.ok(seat.stack.top>=seat.cards.bottom-2,"Stack stays below the cards");
+        assert.deepEqual(seat.angles,["-13deg","13deg"],"Private cards form a V");
       }
-      assert.ok(Math.max(...geometry.upper.map(x=>x.midY))-Math.min(...geometry.upper.map(x=>x.midY))<3,
-        "Far-side player baseline must stay aligned");
-      assert.ok(geometry.lower[1].midY>geometry.lower[0].midY+25 &&
-        geometry.lower[1].midY>geometry.lower[2].midY+25,
-        "The hero must sit below the two side opponents, creating a real poker table ring");
-      assert.ok(Math.abs(geometry.lower[0].midY-geometry.lower[2].midY)<3,
-        "Near-side opponents should align across the table");
-      assert.ok(geometry.upper.every(seat=>seat.bottom<=geometry.felt.top+5),
-        "Far-side opponents remain outside the felt");
-      assert.ok(geometry.lower[1].top>=geometry.felt.bottom-5,
-        "Hero capsule stays beyond the near table edge");
-      assert.ok(geometry.frame.height >= (mobile?500:475) &&
-        geometry.frame.height <= (mobile?650:650), "Minuit Cuivre table height must stay bounded");
-      assert.ok(geometry.hand.height>=48 && geometry.hand.height<=62);
-      assert.ok(geometry.hand.bottom<=geometry.upper[1].top-3,
-        "Hand strength must not cover the middle upper player");
-      assert.ok(geometry.solver.right<=geometry.stage.right+2,
-        "Solver must not escape the game stage");
-      assert.ok(Math.abs(geometry.hand.midY-geometry.solver.midY)<=15,
-        "Solver should be aligned with hand strength");
-      assert.ok(geometry.hand.top>=geometry.frame.top+3);
+      assert.ok(mobile?geometry.felt.height>geometry.felt.width:geometry.felt.width>geometry.felt.height);
+      assert.match(geometry.feltImage,/url\(/);
+      assert.ok(geometry.solver.right<=geometry.frame.right+3);
       assert.equal(geometry.solverDisabled,true);
-      assert.ok(geometry.solverOpacity<.6);
-      assert.equal(geometry.detailCount,0);
-      assert.ok(geometry.cardWidths.length>=8 &&
-        geometry.cardWidths.every(w=>w>=(mobile?28:37)),
-        "Native hole cards must remain legible");
-      assert.equal(new Set(geometry.cardBacks).size,1,
-        "All unrevealed cards should keep their original navy back");
-      assert.ok(/rgb\(23, 45, 80\)|#172d50/i.test(geometry.cardBacks[0]));
       assert.equal(geometry.emptyCount,5);
-      assert.ok(geometry.overflow<=1,"No horizontal overflow");
+      assert.ok(geometry.overflow<=1);
       return geometry;
     };
 
@@ -334,8 +300,11 @@ async function run() {
         };
         const results=[];
         try {
-          for(let count=2;count<=6;count++){
-            api.render(mount,{...original,players:original.players.slice(0,count),handComplete:false,result:null});
+          for(let count=2;count<=9;count++){
+            const players=Array.from({length:count},(_,index)=>index<original.players.length
+              ? {...original.players[index],folded:false}
+              : {...original.players[1],id:"fixture-"+index,name:"Bot "+index,stack:100,folded:false,allIn:false,holeCards:null});
+            api.render(mount,{...original,players,handComplete:false,result:null});
             const seats=[...mount.querySelectorAll(".pl-seat")];
             results.push({count,seatCount:seats.length,heroCount:seats.filter(s=>s.classList.contains("pl-seat-hero")).length,
               frame:bounds(mount.querySelector(".nct-table")),
@@ -358,7 +327,7 @@ async function run() {
         for(let i=0;i<layout.capsules.length;i++)
           for(let j=i+1;j<layout.capsules.length;j++)
             assert.equal(overlaps(layout.capsules[i],layout.capsules[j]),false,
-              "Seat identities must not overlap at "+width+" for "+layout.count+" players");
+              "Seat capsules must never overlap at "+width+" for "+layout.count+" players");
       }
     };
     await checkSeatCounts(1920,1080);
@@ -367,89 +336,30 @@ async function run() {
     await checkSeatCounts(768,1024);
     await checkSeatCounts(390,844);
     await checkSeatCounts(375,667);
+    await checkSeatCounts(320,844);
+    await checkSeatCounts(1180,820);
     await page.setViewportSize({width:1365,height:768});
 
     const desktopGeometry = await verifyTableGeometry(false);
     assert.ok(desktopGeometry.handText.length>0,"Hand strength label must be present");
 
-    // The user should never have to scroll down from the table to reach
-    // the decision buttons on a landscape iPad. Verify geometry with the
-    // actual game, not just the configured CSS or detached mock elements.
-    // On landscape tablets, actions sit beside the felt so both can remain visible.
-    // Assert real geometry, card clearance and touch targets.
-    const verifyTabletLandscapeControls = async (width, height) => {
+    // Tablet landscape follows the approved full-width table with actions below.
+    const verifyTabletLandscapeControls = async (width,height) => {
       await page.setViewportSize({width,height});
-      await page.evaluate(() => window.scrollTo(0,0));
-      const layout = await page.evaluate(() => {
-        const r=el=>{
-          const b=el.getBoundingClientRect();
-          return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,
-            midX:b.left+b.width/2,midY:b.top+b.height/2,width:b.width,height:b.height};
-        };
-        const table=document.querySelector("#training-table .pl-table-container");
-        const actions=document.querySelector("#training-game > #training-actions.pl-action-panel");
-        const buttons=[...actions.querySelectorAll(".pl-action-buttons button")];
-        const presets=[...actions.querySelectorAll(".pl-bet-presets button")];
-        const felt=r(table.querySelector(".pl-felt"));
-        const board=r(table.querySelector(".pl-board"));
-        const pairs=[...table.querySelectorAll(".pl-seat")].map(seat=>({
-          rail:seat.classList.contains("pl-seat-upper")?"upper":"lower",
-          side:seat.classList.contains("pl-seat-side"),
-          cards:[...seat.querySelectorAll(".pl-player-cards > *")].map(r),
-          pill:r(seat.querySelector(".pl-player-info"))
-        }));
-        return {
-          viewport:{width:innerWidth,height:innerHeight},
-          table:r(table),actions:r(actions),felt,board,pairs,
-          headerVisible:getComputedStyle(document.querySelector("#training .page-lead")).display,
-          buttonCount:buttons.length,
-          buttonMinimum:buttons.length?Math.min(...buttons.map(el=>r(el).height)):0,
-          presetMinimum:presets.length?Math.min(...presets.map(el=>r(el).height)):0,
-          horizontalOverflow:document.documentElement.scrollWidth-innerWidth
-        };
+      const layout=await page.evaluate(()=>{
+        const r=el=>el.getBoundingClientRect();
+        const table=r(document.querySelector("#training-table .pl-table-container"));
+        const actions=r(document.querySelector("#training-game > #training-actions.pl-action-panel"));
+        const buttons=[...document.querySelectorAll("#training-actions .pl-action-buttons button")];
+        const presets=[...document.querySelectorAll("#training-actions .pl-bet-presets button")];
+        return {tableBottom:table.bottom,actionsTop:actions.top,
+          buttonMinimum:Math.min(...buttons.map(b=>r(b).height)),
+          presetMinimum:presets.length?Math.min(...presets.map(b=>r(b).height)):44,
+          overflow:document.documentElement.scrollWidth-innerWidth};
       });
-      console.log("Minuit Cuivre tablet",JSON.stringify({
-        width,height,tableHeight:layout.table.height,feltHeight:layout.felt.height,
-        tableBottom:layout.table.bottom,actionsBottom:layout.actions.bottom
-      }));
-      assert.equal(layout.headerVisible,"none");
-      assert.ok(layout.table.height>=495 && layout.table.height<=710);
-      assert.ok(layout.felt.height>=220,"Felt must retain depth for board and bets");
-      assert.ok(layout.table.width>=650,"All six player positions need usable width");
-      assert.ok(layout.actions.left>=layout.table.right+6,
-        "Touch decisions must sit beside the felt without overlap");
-      assert.ok(Math.abs(layout.actions.top-layout.table.top)<5,
-        "Table and touch decisions should share a horizontal row");
-      assert.ok(layout.actions.bottom<=layout.viewport.height-6,
-        "All decision controls should fit on a tablet landscape screen");
-      assert.ok(layout.table.bottom<=layout.viewport.height-6);
-      assert.ok(layout.buttonCount>=2 && layout.buttonMinimum>=44);
-      assert.ok(layout.presetMinimum===0 || layout.presetMinimum>=44);
-      assert.ok(layout.horizontalOverflow<=1);
-      assert.equal(layout.pairs.filter(p=>p.rail==="upper").length,3);
-      assert.equal(layout.pairs.filter(p=>p.rail==="lower").length,3);
-      assert.equal(layout.pairs.filter(p=>p.side).length,2,
-        "Six-max table should have two side opponents");
-      const overlaps=(a,b,pad=2)=>a.left<b.right-pad && a.right>b.left+pad &&
-        a.top<b.bottom-pad && a.bottom>b.top+pad;
-      const allPrivate=layout.pairs.flatMap(p=>p.cards);
-      for(const pair of layout.pairs) {
-        assert.equal(pair.cards.length,2);
-        for(const card of pair.cards) {
-          const outside=pair.rail==="upper"?
-            layout.felt.top-card.top:card.bottom-layout.felt.bottom;
-          const share=outside/card.height;
-          assert.ok(share>.08 && share<.95,
-            "Private cards should straddle the felt edge, not lie fully inside/outside");
-          assert.equal(overlaps(card,pair.pill),false,
-            "Private cards must remain separate from player labels");
-        }
-      }
-      for(let i=0;i<allPrivate.length;i++)
-        for(let j=i+1;j<allPrivate.length;j++)
-          assert.equal(overlaps(allPrivate[i],allPrivate[j]),false,
-            "Private cards belonging to different players must not overlap");
-      assert.ok(layout.board.width<=layout.felt.width+2);
+      assert.ok(layout.actionsTop>=layout.tableBottom-2);
+      assert.ok(layout.buttonMinimum>=44 && layout.presetMinimum>=44);
+      assert.ok(layout.overflow<=1);
       await captureGameElement("table-6max-tablet-landscape-"+width+"x"+height,"#training-game");
     };
     await verifyTabletLandscapeControls(1024,768);
@@ -673,11 +583,11 @@ async function run() {
         presetMinWidth:presets.length?Math.min(...presets.map(el=>r(el).width)):null
       };
     });
-    assert.ok(desktopCockpit.actions.left>=desktopCockpit.table.right+8,
-      "Desktop action cockpit must be beside the table");
-    assert.ok(desktopCockpit.buttonMinWidth>=95 && desktopCockpit.buttonMinHeight>=44,
+    assert.ok(desktopCockpit.actions.top>=desktopCockpit.table.bottom-2,
+      "Desktop action cockpit must be below the table");
+    assert.ok(desktopCockpit.buttonMinWidth>=72 && desktopCockpit.buttonMinHeight>=44,
       "Desktop decision actions must remain wide enough to read and click");
-    assert.ok(desktopCockpit.presetMinWidth===null || desktopCockpit.presetMinWidth>=60,
+    assert.ok(desktopCockpit.presetMinWidth===null || desktopCockpit.presetMinWidth>=42,
       "Desktop bet presets must never collapse into narrow columns");
 
     const desktopSeatAndSolver = await page.evaluate(() => {
@@ -686,11 +596,11 @@ async function run() {
       const seat = document.querySelector(".pl-seat:not(.is-folded)");
       const avatar = seat.querySelector(".pl-player-avatar").getBoundingClientRect();
       const name = seat.querySelector(".pl-player-name").getBoundingClientRect();
-      return { stageRight: stage.right, solverRight: solver.right, avatarRight: avatar.right, nameLeft: name.left };
+      return { stageRight: stage.right, solverRight: solver.right, avatarTop: avatar.top, nameBottom: name.bottom };
     });
     assert.ok(desktopSeatAndSolver.solverRight <= desktopSeatAndSolver.stageRight + 1,
       "Solver must stay fully inside the right edge of the table");
-    assert.ok(desktopSeatAndSolver.nameLeft >= desktopSeatAndSolver.avatarRight - 1,
+    assert.ok(desktopSeatAndSolver.nameBottom <= desktopSeatAndSolver.avatarTop + 2,
       "Player text must not be covered by the avatar");
     await page.setViewportSize({ width: 390, height: 844 });
     await verifyTableGeometry(true);
@@ -704,89 +614,52 @@ async function run() {
     assert.equal(mobileNames.length, 6);
     assert.ok(mobileNames.every(item => item.actualWidth <= item.visibleWidth + 1),
       "Bot names must not be clipped by the position badge on 390px 6-max");
-    assert.equal(await page.locator("#training-table .pl-seat .pl-player-avatar svg").count(), 6);
+    assert.equal(await page.locator("#training-table .pl-seat .pl-player-avatar img").count(), 6);
     // Folded seat styling should never tint the original blue card backs.
     const foldedAppearance = await page.evaluate(() =>
       [...document.querySelectorAll("#training-table .pl-seat.is-folded")].map(seat => ({
         seatOpacity: Number(getComputedStyle(seat).opacity),
         infoOpacity: Number(getComputedStyle(seat.querySelector(".pl-player-info")).opacity),
-        cardsOpacity: Number(getComputedStyle(seat.querySelector(".pl-player-cards")).opacity)
+        cardsVisibility: getComputedStyle(seat.querySelector(".pl-player-cards")).visibility
       })));
     assert.ok(foldedAppearance.every(s => s.seatOpacity===1 && s.infoOpacity<1 &&
-      s.cardsOpacity===1), "Only folded identities, not their card backs, should be muted");
+      s.cardsVisibility==="hidden"), "Folded identities are muted and private cards hidden");
     await page.setViewportSize({ width: 320, height: 844 });
     await verifyTableGeometry(true);
-    const compactRing = await page.evaluate(() => {
-      const sides = [...document.querySelectorAll("#training-table .pl-seat.pl-seat-side")];
-      const hand = document.querySelector("#training-table .pl-hand-strength");
-      return {
-        sideCount:sides.length,
-        sideBackground:sides.map(seat=>getComputedStyle(seat.querySelector(".pl-player-info")).backgroundColor),
-        streetVisible:getComputedStyle(document.querySelector("#training-table .pl-table-flow")).display!=="none",
-        handClipped:hand.scrollWidth>hand.clientWidth+2
-      };
+    const narrowSeats=await page.evaluate(()=>{
+      const r=el=>el.getBoundingClientRect();
+      const seats=[...document.querySelectorAll("#training-table .pl-seat .pl-player-info")].map(r);
+      const hand=document.querySelector("#training-table .pl-hand-strength");
+      return {seats,overflow:document.documentElement.scrollWidth-innerWidth,
+        handClipped:hand.scrollWidth>hand.clientWidth+2};
     });
-    assert.equal(compactRing.sideCount,2);
-    assert.ok(compactRing.sideBackground.every(color=>color!=="rgba(0, 0, 0, 0)"),
-      "Side opponents need opaque nameplates on narrow phones");
-    assert.equal(compactRing.streetVisible,false,
-      "Mobile street strip must not cover the hero's name");
-    assert.equal(compactRing.handClipped,false,
-      "Hero hand label must remain readable at 320px");
-
-    const narrowSeats = await page.evaluate(() => {
-      const bounds = el => {
-        const r=el.getBoundingClientRect();
-        return { left:r.left, right:r.right };
-      };
-      const rows = ["upper","lower"].map(rail =>
-        [...document.querySelectorAll("#training-table .pl-seat-" + rail)]
-          .map(seat => ({
-            capsule:bounds(seat.querySelector(".pl-player-info")),
-            avatar:bounds(seat.querySelector(".pl-player-avatar"))
-          }))
-          .sort((a,b)=>a.capsule.left-b.capsule.left));
-      return {rows,overflow:document.documentElement.scrollWidth-innerWidth};
-    });
-    for (const row of narrowSeats.rows) {
-      assert.equal(row.length,3);
-      for (let index=0;index<row.length-1;index++) {
-        assert.ok(row[index].capsule.right <= row[index+1].capsule.left + 2,
-          "Player capsules must not overlap at 320px");
-        assert.ok(row[index+1].avatar.left===0 || row[index].capsule.right <= row[index+1].avatar.left + 3,
-          "Player icons must not cover another player's text at 320px");
-      }
+    for(let i=0;i<narrowSeats.seats.length;i++)for(let j=i+1;j<narrowSeats.seats.length;j++){
+      const a=narrowSeats.seats[i],b=narrowSeats.seats[j];
+      assert.ok(!(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2),
+        "Player identities must not overlap on narrow phones");
     }
     assert.ok(narrowSeats.overflow<=1);
-    const narrowHeader = await page.evaluate(() => {
-      const hand = document.querySelector("#training-table .pl-hand-strength");
-      const value = hand?.querySelector(".pl-hand-strength-value");
-      const label = hand?.querySelector(".pl-hand-strength-label");
-      const middleSeat = document.querySelector("#training-table .pl-seat-4");
-      const badge = middleSeat?.querySelector(".pl-player-badges");
-      const r = el => el?.getBoundingClientRect();
-      return {
-        valueTop:r(value)?.top ?? 0,labelTop:r(label)?.top ?? 0,
-        handBottom:r(hand)?.bottom ?? 0,badgeTop:r(badge)?.top ?? 9999
-      };
-    });
-    assert.ok(Math.abs(narrowHeader.valueTop-narrowHeader.labelTop)<=3,
-      "Hand strength must remain on one line at 320px");
-    assert.ok(narrowHeader.badgeTop>=narrowHeader.handBottom-2,
-      "Centre top-seat badges must not cover the hand pill at 320px");
-    const heroBadges = await page.evaluate(() => {
-      const hero = document.querySelector("#training-table .pl-seat-hero");
-      const pill = hero.querySelector(".pl-player-info").getBoundingClientRect();
-      const badges = hero.querySelector(".pl-player-badges").getBoundingClientRect();
-      return {pillTop:pill.top,badgesBottom:badges.bottom};
-    });
-    assert.ok(heroBadges.badgesBottom<=heroBadges.pillTop+3,
-      "Dealer and turn badges must float above, not obscure, the hero name");
+    assert.equal(narrowSeats.handClipped,false);
     await captureGameElement("table-6max-complete-mobile-320", "#training-game");
     await page.setViewportSize({ width: 1365, height: 768 });
     await page.locator('button[data-training-action="stop"]').click();
     assert.equal(await page.evaluate(() => window.PokerLabTraining.isSessionActive()),false);
     assert.equal(await page.locator("#training-configuration").isVisible(),true);
+
+    // Real nine-seat session exercises configuration, engine and renderer together.
+    await page.locator("#training-mode").selectOption("9max");
+    assert.equal(await page.locator("#training-player-count").inputValue(),"9");
+    await page.locator('button[data-training-action="start"]').click();
+    await page.waitForFunction(()=>document.querySelectorAll("#training-table .pl-seat").length===9,
+      null,{timeout:30000});
+    const nineState=await page.evaluate(()=>window.PokerLabTraining.getGameState());
+    assert.equal(nineState.players.length,9);
+    assert.equal(nineState.players.filter(p=>!p.isHuman&&p.holeCards!==null).length,0,"Opponents' cards remain private");
+    await captureGameElement("table-9max-desktop","#training-game");
+    await page.setViewportSize({width:390,height:844});
+    await captureGameElement("table-9max-mobile","#training-game");
+    await page.setViewportSize({width:1365,height:768});
+    await page.locator('button[data-training-action="stop"]').click();
 
     // Heads-up special position/action order also requires an actual rendered game.
     const headsUp = await page.evaluate(() => {

@@ -13,7 +13,7 @@ import avatarUrl from "../assets/pokerlab/player.svg";
 interface TablePlayer {
   id: string; name: string; stack: number; streetBet: number;
   folded?: boolean; allIn?: boolean; isHuman?: boolean;
-  position?: string | null; holeCards: PokerCard[];
+  position?: string | null; holeCards: PokerCard[] | null;
 }
 interface TablePot {
   amount:number; winnerIds?:string[]; isTie?:boolean;
@@ -594,7 +594,9 @@ function createTable() {
             // Mise du joueur.
 
             info.append(caption, renderPlayerAvatar(), cards, playerDetails);
-            if (isFolded || player.holeCards.length !== 2) {
+            // Opponent holeCards are intentionally null in the public state.
+            // Do not mistake hidden cards for an empty hand.
+            if (isFolded || (isEliminated && !revealCards) || (isHuman && player.holeCards?.length !== 2)) {
                 cards.hidden = true;
             }
             seat.append(badges, info);
