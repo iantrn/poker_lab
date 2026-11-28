@@ -1,6 +1,6 @@
 # PokerLab V2
 
-PokerLab est une **PWA Texas Hold'em No-Limit**, utilisable hors ligne et sans serveur applicatif. Elle propose des parties contre des bots, l'étude de ranges préflop, des leçons, des tactiques, un historique des mains et un solveur postflop expérimental.
+PokerLab est une **PWA Texas Hold'em No-Limit**, utilisable hors ligne et sans serveur applicatif. Elle propose des parties de 2 à 9 joueurs contre des bots (6-max ou 9-max), l'étude de ranges préflop, des leçons, des tactiques, un historique des mains et un solveur postflop expérimental.
 
 **Application en production :** https://iantrn.github.io/poker_lab/
 

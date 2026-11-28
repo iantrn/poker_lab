@@ -8,3 +8,5 @@
 - La validation réelle sur mobile et la vérification des parcours navigateur restent nécessaires avant fusion.
 
 Les actions de mise/relance affichent le montant sélectionné ; le raccourci Tapis sélectionne la mise maximale. Les tests navigateur sont adaptés à la géométrie Bordeaux, et un test de session 9-max réelle a été ajouté.
+
+Les all-ins inférieurs à la taille minimale d'une mise/relance complète conservent une action Tapis séparée. Les vérifications statiques de cardinalité, symétrie et bornes ont réussi sur les 16 dispositions ; aucune exécution navigateur ou CI n'est revendiquée.

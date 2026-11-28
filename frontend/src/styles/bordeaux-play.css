@@ -96,3 +96,14 @@
 #app #training-game #training-table .pl-seat.is-folded .pl-player-info{opacity:.38!important}
 #app #training-game #training-table .pl-player-cards[hidden]{display:flex!important;visibility:hidden}
 #app #training-game #training-table .pl-seat.is-active .pl-player-details::after{background:#E4B85A}
+
+/* Final cascade: legacy Nocturne colors must not override Bordeaux states. */
+#app #training-game #training-table .pl-seat.is-active .pl-player-name{color:#E4B85A!important}
+#app #training-game #training-table .pl-hand-strength{background:transparent!important;border:0!important}
+#app #training-game #training-actions.pl-action-panel{background:transparent!important}
+#app #training-game .pl-action-buttons button{color:#F4F4F6!important}
+@media(max-width:767px),(max-width:1023px) and (orientation:portrait){
+ #app #training-game .pl-seat-hero{--hole-w:38px}
+ #app #training-game .pl-hand-strength{white-space:normal;line-height:1.15}
+}
+@media(max-width:360px){#app #training-game .pl-seat-hero{--hole-w:34px}}

@@ -910,7 +910,11 @@ function renderGame(state: GameState | null = null): void {
 
         let betControls: ReturnType<typeof renderBetControls> | null = null;
 
-        if (actionOptions.canBet || actionOptions.canRaise) {
+        const canSize = actionOptions.canBet
+            ? actionOptions.maximumBet >= actionOptions.minimumBet
+            : actionOptions.canRaise && actionOptions.maximumRaiseTo >= actionOptions.minimumRaiseTo;
+
+        if (canSize) {
             const normalLabel = actionOptions.canBet ? "Miser" : "Relancer";
             const maximum = actionOptions.canBet ? actionOptions.maximumBet : actionOptions.maximumRaiseTo;
             const raiseButton = createActionButton(normalLabel, () => betControls?.submit(),
