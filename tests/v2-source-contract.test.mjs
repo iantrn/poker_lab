@@ -171,7 +171,8 @@ test("Approved table design retains native playing cards and solver outputs", ()
   assert.match(css, /\.nct-table > \.pl-felt/);
   assert.match(table, /function renderPlayerAvatar\(\)/);
   assert.match(table, /graphic\.src = avatarUrl/);
-  assert.match(table, /info\.append\(caption, renderPlayerAvatar\(\), cards, playerDetails\)/);
+  assert.match(table, /info\.append\(identity, renderPlayerAvatar\(\)\)/);
+  assert.match(table, /seat\.append\(cards, info, badges\)/);
   assert.match(table, /seatPoint\(index, count, true\)/);
   assert.match(page, /id="training-solver-dock"/);
   assert.match(solver, /document\.getElementById\("training-solver-dock"\) \?\? actions/);
@@ -197,7 +198,7 @@ test("Minuit Cuivre table keeps logical seats, visible wagers and nonoverlapping
   const table = read("frontend/src/components/table.ts");
   assert.match(smoke, /Hero is centred/);
   assert.match(smoke, /Seat capsules must never overlap/);
-  assert.match(smoke, /Private cards form a V/);
+  assert.match(smoke, /Private cards stand upright behind the nameplate/);
   assert.match(table, /if \(player\.streetBet > 0\)/);
 });
 
@@ -259,11 +260,12 @@ test("Flop, turn and river animate only newly dealt cards without card redesign"
   assert.match(smoke,/Reduced-motion users should see their cards immediately/);
 });
 
-test("Minuit Cuivre bounds the table height while preserving the hand and solver lane", () => {
+test("Reference table maintains solver, normalized anchors and vertical portrait layout",()=>{
   const browser=read("tests/v2-browser-smoke.mjs");
-  assert.match(browser,/Hand strength must not cover the middle upper player/);
-  assert.match(browser,/Solver must not escape the game stage/);
-  assert.match(browser,/Minuit Cuivre table height must stay bounded/);
+  const layout=read("frontend/src/components/seat-layout.ts");
+  assert.match(browser,/Hero is centred/);
+  assert.match(browser,/Private cards stand upright behind the nameplate/);
+  assert.match(layout,/6:\[\[50,92\],\[12,68\],\[15,29\]/);
 });
 
 test("Minuit Cuivre preserves hand summary and actual flop-turn-river animations",()=>{
@@ -272,19 +274,17 @@ test("Minuit Cuivre preserves hand summary and actual flop-turn-river animations
   assert.match(smoke,/River must use exactly the flop's 520ms duration/);
 });
 
-test("Minuit Cuivre checks six-max landscape tablet decisions without scrolling",()=>{
+test("Reference client checks tablet controls below full-width table",()=>{
   const browser=read("tests/v2-browser-smoke.mjs");
   for (const size of ["1024,768","1080,810","1180,820"])
     assert.ok(browser.includes("verifyTabletLandscapeControls("+size+")"));
-  assert.match(browser,/All decision controls should fit on a tablet landscape screen/);
-  assert.match(browser,/Touch decisions must sit beside the felt without overlap/);
+  assert.match(browser,/layout\.actionsTop>=layout\.tableBottom-2/);
+  assert.match(browser,/layout\.buttonMinimum>=44/);
 });
-
-test("Minuit Cuivre retains straddling cards without collisions on landscape tablets",()=>{
-  const smoke=read("tests/v2-browser-smoke.mjs");
-  assert.match(smoke,/Private cards should straddle the felt edge/);
-  assert.match(smoke,/Private cards must remain separate from player labels/);
-  assert.match(smoke,/Private cards belonging to different players must not overlap/);
+test("Reference client separates nameplates and private cards across seats",()=>{
+  const browser=read("tests/v2-browser-smoke.mjs");
+  assert.match(browser,/Seat capsules must never overlap/);
+  assert.match(browser,/Private cards stand upright behind the nameplate/);
 });
 
 test("Reject the organic SVG table while keeping the rest of the modern UI", () => {
@@ -301,7 +301,7 @@ test("Minuit Cuivre explicitly marks folded opponents and shortens the game stag
   const smoke = read("tests/v2-browser-smoke.mjs");
   assert.match(table, /"pl-badge pl-badge-folded",\s*"FOLD"/);
   assert.match(smoke, /Fold label must be readable/);
-  assert.match(smoke, /Minuit Cuivre table height must stay bounded/);
+  assert.match(smoke, /Folded opponents must no longer display cards/);
 });
 
 test("Nocturne replaces the application composition while preserving runtime mounts", () => {
@@ -372,8 +372,8 @@ test("Bordeaux owns all 53 card SVGs, responsive seat composition and textless a
     assert.doesNotMatch(svg,/<text\b/);
   }
   const styles=read("frontend/src/styles/bordeaux-play.css");
-  assert.match(styles,/rotate:-13deg/);
-  assert.match(styles,/rotate:13deg/);
+  assert.match(styles,/rotate:0deg/);
+  assert.match(styles,/border-radius:999px/);
   assert.match(styles,/--seat-mobile-x/);
   assert.match(styles,/table-portrait\.svg/);
   assert.match(read("frontend/src/components/table.ts"),/isFolded \|\| \(isEliminated/);

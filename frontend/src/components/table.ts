@@ -527,7 +527,9 @@ function createTable() {
             seat.style.setProperty("--seat-y", `${y}%`);
             seat.style.setProperty("--seat-mobile-x", `${portraitX}%`);
             seat.style.setProperty("--seat-mobile-y", `${portraitY}%`);
-            seat.dataset.rail = y < 30 ? "top" : y > 70 ? "bottom" : x < 50 ? "left" : "right";
+            seat.dataset.rail = y < 36 ? "top" : y > 60 ? "bottom" : x < 50 ? "left" : "right";
+            seat.dataset.avatarSide = isHuman || x > 50 ? "left" : "right";
+            seat.dataset.mobileAvatarSide = isHuman || portraitX > 50 ? "left" : "right";
             seat.dataset.mobileRail = portraitY < 20 ? "top" : portraitY > 85 ? "bottom" : portraitX < 50 ? "left" : "right";
 
             // Informations du joueur.
@@ -593,13 +595,15 @@ function createTable() {
 
             // Mise du joueur.
 
-            info.append(caption, renderPlayerAvatar(), cards, playerDetails);
+            const identity = createElement("div", "pl-player-identity");
+            identity.append(caption, playerDetails);
+            info.append(identity, renderPlayerAvatar());
             // Opponent holeCards are intentionally null in the public state.
             // Do not mistake hidden cards for an empty hand.
             if (isFolded || (isEliminated && !revealCards) || (isHuman && player.holeCards?.length !== 2)) {
                 cards.hidden = true;
             }
-            seat.append(badges, info);
+            seat.append(cards, info, badges);
 
             if (player.streetBet > 0) {
 
@@ -962,7 +966,7 @@ function createTable() {
         const potLabel = createElement(
             "span",
             "pl-pot-label",
-            "POT"
+            "Pot :"
         );
 
         const potAmount = createElement(

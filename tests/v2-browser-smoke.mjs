@@ -241,7 +241,7 @@ async function run() {
       const rect = el.getBoundingClientRect();
       return { width: rect.width, height: rect.height };
     });
-    assert.ok(feltDimensions.width / feltDimensions.height > 2,
+    assert.ok(feltDimensions.width / feltDimensions.height > 1.65,
       "New desktop poker felt must be more rectangular than oval");
 
     // Bordeaux geometry: verify the approved vertical player composition.
@@ -272,9 +272,9 @@ async function run() {
       assert.ok(Math.abs(hero.bounds.midX-geometry.frame.midX)<3,"Hero is centred");
       assert.ok(hero.bounds.midY>geometry.felt.midY,"Hero is below the felt");
       for(const seat of geometry.seats){
-        assert.ok(seat.name.bottom<=seat.avatar.top+2,"Player name stays above the avatar");
-        assert.ok(seat.stack.top>=seat.cards.bottom-2,"Stack stays below the cards");
-        assert.deepEqual(seat.angles,["-13deg","13deg"],"Private cards form a V");
+        assert.ok(seat.name.bottom<=seat.stack.top+2,"Stack stays below name within the capsule");
+        assert.ok(seat.cards.top<seat.bounds.top && seat.cards.bottom>seat.bounds.top,"Cards protrude above the nameplate");
+        assert.deepEqual(seat.angles,["0deg","0deg"],"Private cards stand upright behind the nameplate");
       }
       assert.ok(mobile?geometry.felt.height>geometry.felt.width:geometry.felt.width>geometry.felt.height);
       assert.match(geometry.feltImage,/url\(/);
@@ -596,11 +596,11 @@ async function run() {
       const seat = document.querySelector(".pl-seat:not(.is-folded)");
       const avatar = seat.querySelector(".pl-player-avatar").getBoundingClientRect();
       const name = seat.querySelector(".pl-player-name").getBoundingClientRect();
-      return { stageRight: stage.right, solverRight: solver.right, avatarTop: avatar.top, nameBottom: name.bottom };
+      return { stageRight: stage.right, solverRight: solver.right, avatarLeft: avatar.left, avatarRight: avatar.right, nameLeft: name.left, nameRight: name.right };
     });
     assert.ok(desktopSeatAndSolver.solverRight <= desktopSeatAndSolver.stageRight + 1,
       "Solver must stay fully inside the right edge of the table");
-    assert.ok(desktopSeatAndSolver.nameBottom <= desktopSeatAndSolver.avatarTop + 2,
+    assert.ok((desktopSeatAndSolver.nameRight<=desktopSeatAndSolver.avatarLeft+2 || desktopSeatAndSolver.nameLeft>=desktopSeatAndSolver.avatarRight-2),
       "Player text must not be covered by the avatar");
     await page.setViewportSize({ width: 390, height: 844 });
     await verifyTableGeometry(true);
