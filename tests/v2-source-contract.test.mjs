@@ -54,7 +54,7 @@ test("UI phase 1 uses scoped palette aliases and protects card rendering", () =>
   const design = read("frontend/src/styles/nocturne.css");
   const mark = read("assets/icons/pokerlab-mark.svg");
   assert.match(main, /styles\/nocturne\.css/);
-  assert.match(design, /--pl-color-accent:\s*var\(--nct-gold\)/);
+  assert.match(design, /--pl-color-accent:\s*#B52D48/);
   assert.match(design, /--pl-color-selection:\s*var\(--nct-accent\)/);
   assert.match(icons, /strokeWidth="1\.75"/);
   assert.match(icons, /stroke="currentColor"/);

@@ -76,8 +76,8 @@
 #app #training-game .pl-bet-preset[aria-pressed=true]{background:#31543d;color:#F4F4F6;border-color:#78917c}
 #app #training-game input[type=range]{accent-color:#77917c}
 @media(max-width:767px),(max-width:1023px) and (orientation:portrait){
- #app #training-game #training-table .nct-table{height:clamp(570px,76dvh,740px);aspect-ratio:auto;min-height:0;max-height:none;--hole-w:clamp(27px,7vw,39px);--seat-h:clamp(35px,10vw,45px);--seat-width:32%}
- #app #training-game #training-table .nct-table:is([data-player-count="7"],[data-player-count="8"],[data-player-count="9"]){--seat-width:32%;--seat-h:clamp(34px,9vw,42px);--hole-w:clamp(25px,6.8vw,36px)}
+ #app #training-game #training-table .nct-table{height:clamp(570px,76dvh,740px);aspect-ratio:auto;min-height:0;max-height:none;--hole-w:clamp(27px,7vw,39px);--seat-h:clamp(35px,10vw,45px);--seat-width:28%}
+ #app #training-game #training-table .nct-table:is([data-player-count="7"],[data-player-count="8"],[data-player-count="9"]){--seat-width:28%;--seat-h:clamp(34px,9vw,42px);--hole-w:clamp(25px,6.8vw,36px)}
  #app #training-game #training-table .pl-table-container>.pl-felt{inset:calc(14% + 64px) 19% calc(13% + 9px);background-image:url("../assets/pokerlab/table-portrait.svg")!important}
  #app #training-game .pl-seats{inset:80px 0 25px}
  #app #training-game .pl-seat{top:var(--seat-mobile-y)!important;left:var(--seat-mobile-x)!important;width:min(var(--seat-width),125px)}
@@ -96,7 +96,7 @@
  #app #training-game .pl-seat[data-mobile-rail=left] .pl-player-bet{top:calc(100% + 5px);bottom:auto;left:70%;right:auto;transform:translateX(-50%)}
  #app #training-game .pl-seat[data-mobile-rail=right] .pl-player-bet{top:calc(100% + 5px);bottom:auto;left:30%;right:auto;transform:translateX(-50%)}
  #app #training-game .pl-table-center{top:40%}
- #app #training-game .pl-board{width:90%;gap:1%}
+ #app #training-game .pl-board{width:60%;gap:1%}
  #app #training-game .pl-board .pl-card{width:19%;flex-basis:19%}
  #app #training-game #training-table .pl-hand-strength{left:4px;transform:none;max-width:calc(100% - 85px);width:auto;white-space:normal;line-height:1.15}
  #app #training-game #training-actions.pl-action-panel{display:flex;flex-direction:column;align-items:stretch}
@@ -104,3 +104,10 @@
  #app #training-game .pl-action-buttons button{flex:1 1 62px;min-height:52px}
 }
 @media(max-width:360px){#app #training-game .pl-player-position{display:none}#app #training-game .pl-seat-hero{--hole-w:34px}}
+
+/* Match the reference capsule placement without covering central cards in portrait. */
+@media(max-width:767px),(max-width:1023px) and (orientation:portrait){
+ #app #training-game .pl-player-name{font-size:.64rem}
+ #app #training-game .pl-seat[data-mobile-rail=left] .pl-player-bet{left:60%}
+ #app #training-game .pl-seat[data-mobile-rail=right] .pl-player-bet{left:40%}
+}
